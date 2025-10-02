@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>רשימת קניות — iPhone 16 Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Heebo:wght@300;400;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7f5f1; --bg2:#faf9f6; --ink:#273028; --muted:#667066;
+      --sage:#89a07a; --sage-strong:#6a865f; --leaf:#a6bf89;
+      --border:#e6e2dc; --white:#fff; --danger:#c2410c; --ok:#1f7a4d;
+      --market-bg:#f4fff7; --market-ink:#0e3b29; --market-accent:#10b981;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink);
+      background:
+        radial-gradient(1000px 400px at -10% -10%, #ffffff 0%, transparent 60%),
+        radial-gradient(800px 500px at 110% 0%, #fff6ec 0%, transparent 60%),
+        radial-gradient(600px 600px at 50% 120%, #f0f6ed 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      font-family:"Heebo","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial;
+      -webkit-tap-highlight-color:transparent;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{
+      max-width:960px;
+      margin:0 auto;
+      padding:
+        calc(14px + env(safe-area-inset-top))
+        calc(16px + env(safe-area-inset-right))
+        calc(18px + env(safe-area-inset-bottom))
+        calc(16px + env(safe-area-inset-left));
+    }
+    header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+    h1{font-family:"Fraunces",serif;font-weight:600;font-size:28px;margin:0;color:var(--sage-strong)}
+
+    .controls{display:flex;flex-wrap:wrap;gap:8px}
+    .group{
+      display:flex;align-items:center;gap:8px;background:var(--white);
+      border:1px solid var(--border);border-radius:14px;padding:8px 10px
+    }
+    label.small{font-size:14px;color:var(--muted)}
+    select,button{
+      height:44px; /* >=44px Apple HIG */
+      padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:16px
+    }
+    button{background:#f6faf5}
+    button:hover{background:#eef6ea}
+    .btn-primary{background:linear-gradient(180deg,var(--leaf),var(--sage));color:#fff;border:none;font-weight:600}
+    .btn-ghost{background:#fff}
+    .mode-on{box-shadow:0 0 0 3px rgba(167,192,138,.25);border-color:var(--leaf)}
+
+    .card{
+      background:var(--white);border:1px solid var(--border);border-radius:18px;padding:16px 18px;margin-bottom:14px;
+      box-shadow:0 8px 30px rgba(40,49,40,0.05),0 2px 6px rgba(40,49,40,0.04);
+    }
+    h2{margin:0 0 10px;font-family:"Fraunces",serif;font-weight:600;font-size:20px;color:var(--sage-strong)}
+
+    .list{display:grid;gap:10px; -webkit-overflow-scrolling:touch}
+    .item{
+      display:grid;grid-template-columns: 1.5fr 1fr auto auto;gap:10px;align-items:center;
+      padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:#fff;
+      transition:background .2s ease, transform .02s ease;
+    }
+    .item:hover{background:#fbfdf9}
+    .name{font-weight:700}
+    .eng{font-size:13px;color:var(--muted)}
+    .qty{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+    .qty input{
+      width:120px;height:44px;border:1px solid var(--border);border-radius:12px;padding:8px 10px;font-size:16px;text-align:center
+    }
+    .unit{color:var(--muted);font-size:14px}
+    .check{display:flex;align-items:center;justify-content:center}
+    .check input{width:26px;height:26px}
+    .notes{color:var(--muted);font-size:13px}
+
+    /* Market bar sticks below Dynamic Island */
+    .marketbar{
+      display:none;
+      position:sticky; top:calc(env(safe-area-inset-top) + 6px); z-index:50;
+      background:linear-gradient(180deg,var(--market-bg),#e9fff1);
+      color:var(--market-ink);
+      border:1px solid #d6f5df; border-radius:16px; padding:10px 12px; margin-bottom:12px;
+      box-shadow:0 10px 30px rgba(6,62,38,0.08);
+    }
+    .marketbar .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#d8fbe7;border:1px solid #c3f5da;font-weight:700}
+
+    .supermarket h1{color:#0f3b2b}
+    .supermarket .card{border-color:#d9f5e2;background:#fbfffd}
+    .supermarket .item{
+      grid-template-columns: 1fr auto auto;
+      padding:16px; border-width:2px; border-color:#d9f5e2;
+      font-size:18px;
+    }
+    .supermarket .item .eng,
+    .supermarket .item .notes{display:none}
+    .supermarket .qty input{display:none}
+    .supermarket .qty .badge{
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width:96px; height:40px; padding:0 12px;
+      border:1px dashed #bfeccb; border-radius:999px;
+      background:#effff4; color:#0f3b2b; font-weight:800; font-size:16px;
+    }
+    .supermarket .unit{display:none}
+    .supermarket .check input{width:32px;height:32px; accent-color: var(--market-accent);}
+    .supermarket .item.checked{opacity:.5; filter:saturate(.2)}
+    .supermarket .hide-checked .item.checked{display:none}
+
+    .purchased-card{display:none}
+    .supermarket .marketbar{display:block}
+    .supermarket .purchased-card{display:block}
+
+    .footer{color:var(--muted);text-align:center;font-size:12px;margin-top:8px}
+
+    @media (max-width:430px){ /* iPhone 15/16 Pro widths */
+      body{font-size:17px}
+      h1{font-size:26px}
+      .group{padding:10px}
+      .item{grid-template-columns: 1fr auto; grid-template-areas:
+        "name qty"
+        "eng qty"
+        "notes qty"}
+      .name{grid-area:name}
+      .eng{grid-area:eng}
+      .notes{grid-area:notes}
+      .qty{grid-area:qty; justify-content:flex-start}
+      .check{display:none}
+      .supermarket .item{grid-template-columns: 1fr auto auto}
+      .supermarket .check{display:flex}
+    }
+  </style>
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <h1>רשימת קניות</h1>
+      <div class="controls">
+        <div class="group" id="modeGroup">
+          <label class="small">מצב:</label>
+          <button id="normalBtn" class="btn-ghost mode-on">רגיל</button>
+          <button id="marketBtn" class="btn-ghost">מצב סופר</button>
+          <button id="toggleHideBtn" class="btn-ghost" title="הסתר פריטים שנבחרו" style="display:none">הסתר קניתי</button>
+        </div>
+        <div class="group" id="daysGroup">
+          <label class="small" for="daysSelect">כמה ימים?</label>
+          <select id="daysSelect">
+            <option value="3">3</option>
+            <option value="5">5</option>
+            <option value="7" selected>7</option>
+            <option value="10">10</option>
+            <option value="14">14</option>
+          </select>
+        </div>
+        <div class="group">
+          <button onclick="window.print()">הדפסה / PDF</button>
+          <button class="btn-primary" id="copyBtn">העתק רשימה</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="marketbar" id="marketBar" role="status" aria-live="polite">
+      <div class="row">
+        <div><span class="pill">פריטים שנותרו: <b id="remainingCount">0</b></span></div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnShowAll" class="btn-ghost">הצג הכול</button>
+          <button id="btnHideChecked" class="btn-ghost">הסתר קניתי</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" data-category="protein">
+      <h2>🥩 חלבון</h2>
+      <div class="list">
+        <div class="item" data-name="בשר בקר רזה" data-amount="1.4" data-unit="ק״ג" data-base-days="7" data-type="number">
+          <div><div class="name">בשר בקר רזה</div><div class="eng">Lean beef</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="0.1" value="1.4" /><span class="unit">ק״ג</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+        <div class="item" data-name="חזה עוף" data-amount="1.6" data-unit="ק״ג" data-base-days="7" data-type="number">
+          <div><div class="name">חזה עוף</div><div class="eng">Chicken breast</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="0.1" value="1.6" /><span class="unit">ק״ג</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+        <div class="item" data-name="יוגורט / סקיר" data-amount="2.1" data-unit="ק״ג" data-base-days="7" data-type="number">
+          <div><div class="name">יוגורט / סקיר</div><div class="eng">Yogurt / Skyr</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="0.1" value="2.1" /><span class="unit">ק״ג</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-category="carbs">
+      <h2>🌾 פחמימות</h2>
+      <div class="list">
+        <div class="item" data-name="שיבולת שועל" data-amount="280" data-unit="גרם" data-base-days="7" data-type="number">
+          <div><div class="name">שיבולת שועל</div><div class="eng">Rolled oats</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="10" value="280" /><span class="unit">גרם</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+        <div class="item" data-name="אורז מלא (יבש)" data-amount="500" data-unit="גרם" data-base-days="7" data-type="number">
+          <div><div class="name">אורז מלא (יבש)</div><div class="eng">Brown rice (dry)</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="10" value="500" /><span class="unit">גרם</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-category="fats">
+      <h2>🥜 שומנים</h2>
+      <div class="list">
+        <div class="item" data-name="חמאת בוטנים טבעית" data-amount="110" data-unit="גרם" data-base-days="7" data-type="number">
+          <div><div class="name">חמאת בוטנים טבעית</div><div class="eng">Natural peanut butter</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="10" value="110" /><span class="unit">גרם</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+        <div class="item" data-name="אגוזים (שקדים/מלך)" data-amount="210" data-unit="גרם" data-base-days="7" data-type="number">
+          <div><div class="name">אגוזים (שקדים/מלך)</div><div class="eng">Nuts (almonds/walnuts)</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="10" value="210" /><span class="unit">גרם</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+        <div class="item" data-name="שמן זית" data-amount="110" data-unit="מ״ל" data-base-days="7" data-type="number">
+          <div><div class="name">שמן זית</div><div class="eng">Olive oil</div></div>
+          <div class="notes"></div>
+          <div class="qty"><input type="number" step="10" value="110" /><span class="unit">מ״ל</span><span class="badge" style="display:none"></span></div>
+          <div class="check"><input type="checkbox" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card purchased-card" id="purchasedCard">
+      <h2>קניתי כבר</h2>
+      <div class="list" id="purchasedList"></div>
+    </section>
+
+    <div class="footer">מותאם ל‑iPhone 16 Pro • כפתורים 44px • safe‑area • מצב רגיל/סופר עם סקלת ימים</div>
+  </div>
+
+  <script>
+    const app = document.getElementById('app');
+    const daysSelect = document.getElementById('daysSelect');
+    const normalBtn = document.getElementById('normalBtn');
+    const marketBtn = document.getElementById('marketBtn');
+    const toggleHideBtn = document.getElementById('toggleHideBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const purchasedCard = document.getElementById('purchasedCard');
+    const purchasedList = document.getElementById('purchasedList');
+    const marketBar = document.getElementById('marketBar');
+    const remainingCountEl = document.getElementById('remainingCount');
+    const btnShowAll = document.getElementById('btnShowAll');
+    const btnHideChecked = document.getElementById('btnHideChecked');
+
+    let supermarketMode = false;
+    let hideChecked = true;
+
+    function saveOrigins(){
+      document.querySelectorAll('.item').forEach(it=>{
+        if(!it.dataset.origin){
+          const cat = it.closest('section.card[data-category]')?.dataset.category || '';
+          it.dataset.origin = cat;
+        }
+      });
+    }
+    function parseRange(str){ if(!str) return null; const s=String(str).replace('–','-'); const [a,b]=s.split('-').map(Number); return (isFinite(a)&&isFinite(b))?[a,b]:null; }
+    function formatRange([a,b]){ const t=n=>Number(n.toFixed(2)).toString().replace(/\.0+$/,''); return `${t(a)}–${t(b)}`; }
+
+    function scaleAmounts(){
+      const days = Number(daysSelect.value || 7);
+      document.querySelectorAll('.item').forEach(it=>{
+        const baseDays = Number(it.dataset.baseDays || 7);
+        const factor = days / baseDays;
+        const type = it.dataset.type || 'number';
+        const qty = it.querySelector('.qty');
+        const input = qty?.querySelector('input');
+        const badge = qty?.querySelector('.badge');
+        if(!input) return;
+
+        if(type === 'number'){
+          const base = Number(it.dataset.amount || input.value);
+          const scaled = base * factor;
+          const valStr = (Math.round(scaled*100)/100).toString();
+          input.value = valStr;
+          if(badge) badge.textContent = `${valStr} ${it.dataset.unit||''}`.trim();
+        } else if (type === 'range'){
+          const arr = parseRange(it.dataset.amountRange || input.value);
+          if(arr){
+            const scaled = [arr[0]*factor, arr[1]*factor];
+            const valStr = formatRange(scaled);
+            input.value = valStr;
+            if(badge) badge.textContent = `${valStr} ${it.dataset.unit||''}`.trim();
+          }
+        }
+      });
+      updateRemainingCount();
+    }
+
+    function setInputsDisabled(disabled){
+      document.querySelectorAll('.item .qty input').forEach(inp=>{
+        inp.disabled = disabled;
+        if(disabled){ inp.setAttribute('aria-readonly','true'); }
+        else{ inp.removeAttribute('aria-readonly'); }
+      });
+      document.querySelectorAll('.item .qty').forEach(q=>{
+        const badge = q.querySelector('.badge');
+        const input = q.querySelector('input');
+        if(!badge || !input) return;
+        badge.style.display = disabled ? 'inline-flex' : 'none';
+        if(disabled) badge.textContent = `${input.value} ${q.closest('.item').dataset.unit||''}`.trim();
+      });
+    }
+
+    function updateModeUI(){
+      if(supermarketMode){
+        app.classList.add('supermarket');
+        marketBtn.classList.add('mode-on');
+        normalBtn.classList.remove('mode-on');
+        toggleHideBtn.style.display = 'inline-block';
+        purchasedCard.style.display = 'block';
+        marketBar.style.display = 'block';
+        setInputsDisabled(true);
+        moveCheckedItems();
+      }else{
+        app.classList.remove('supermarket');
+        marketBtn.classList.remove('mode-on');
+        normalBtn.classList.add('mode-on');
+        toggleHideBtn.style.display = 'none';
+        marketBar.style.display = 'none';
+        setInputsDisabled(false);
+        Array.from(purchasedList.children).forEach(it=>{
+          const origin = it.dataset.origin || '';
+          const target = document.querySelector(`section.card[data-category="${origin}"] .list`);
+          (target || document.body).appendChild(it);
+        });
+        purchasedCard.style.display = 'none';
+      }
+      applyHideChecked();
+      updateRemainingCount();
+    }
+
+    function applyHideChecked(){
+      document.querySelectorAll('.item').forEach(it=>{
+        if(!supermarketMode){ it.style.display=''; return; }
+        const isChecked = it.classList.contains('checked');
+        it.style.display = (hideChecked && isChecked) ? 'none' : '';
+      });
+    }
+
+    function moveCheckedItems(){
+      if(!supermarketMode) return;
+      document.querySelectorAll('.item').forEach(it=>{
+        const cb = it.querySelector('.check input'); if(!cb) return;
+        if(cb.checked){ it.classList.add('checked'); purchasedList.appendChild(it); }
+        else{
+          it.classList.remove('checked');
+          const origin = it.dataset.origin || '';
+          const target = document.querySelector(`section.card[data-category="${origin}"] .list`);
+          (target || document.body).appendChild(it);
+        }
+      });
+      applyHideChecked();
+      updateRemainingCount();
+    }
+
+    function updateRemainingCount(){
+      const total = document.querySelectorAll('.item .check input').length;
+      const checked = document.querySelectorAll('.item .check input:checked').length;
+      remainingCountEl.textContent = Math.max(0, total - checked);
+    }
+
+    daysSelect.addEventListener('change', scaleAmounts);
+    normalBtn.addEventListener('click', ()=>{supermarketMode=false; updateModeUI();});
+    marketBtn.addEventListener('click', ()=>{supermarketMode=true; updateModeUI();});
+
+    toggleHideBtn.addEventListener('click', ()=>{ hideChecked=!hideChecked; toggleHideBtn.classList.toggle('mode-on', hideChecked); applyHideChecked(); });
+    btnShowAll.addEventListener('click', ()=>{ hideChecked=false; toggleHideBtn.classList.remove('mode-on'); applyHideChecked(); });
+    btnHideChecked.addEventListener('click', ()=>{ hideChecked=true; toggleHideBtn.classList.add('mode-on'); applyHideChecked(); });
+
+    document.querySelectorAll('.item .check input').forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        const it = cb.closest('.item');
+        if(cb.checked){ it.classList.add('checked'); } else { it.classList.remove('checked'); }
+        moveCheckedItems();
+      });
+    });
+
+    // Copy visible list
+    document.getElementById('copyBtn').addEventListener('click', ()=>{
+      const visibleItems = Array.from(document.querySelectorAll('.item')).filter(i=>i.style.display!=='none');
+      const lines = visibleItems.map(i=>{
+        const name = i.dataset.name || i.querySelector('.name')?.textContent.trim();
+        const unit = i.dataset.unit || i.querySelector('.unit')?.textContent.trim();
+        const input = i.querySelector('.qty input');
+        const amount = input ? input.value : (i.dataset.amount || '').trim();
+        return `${name} > ${amount} ${unit}`;
+      });
+      const text = lines.join('\\n');
+      navigator.clipboard.writeText(text).then(()=>{
+        const btn = document.getElementById('copyBtn'); const old=btn.textContent; btn.textContent='הועתק ✓'; setTimeout(()=>btn.textContent=old, 1200);
+      });
+    });
+
+    // Init
+    saveOrigins();
+    scaleAmounts();
+    updateModeUI();
+  </script>
+  <script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', ()=> navigator.serviceWorker.register('/sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
